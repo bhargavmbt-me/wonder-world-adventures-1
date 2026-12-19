@@ -42,10 +42,10 @@ const isBlockedTopic = (message) => BLOCKED_PATTERNS.some((re) => re.test(messag
 const isMathQuestion = (message) => {
 	const msg = message.toLowerCase();
 	const hasDigits = /\d+/.test(msg);
-	
+
 	// Check for standard arithmetic expressions (e.g., "2 + 2", "5 * 5", etc.)
 	const mathEquationPattern = /[\d]+[\s]*[+\-*\/=÷×][\s]*[\d]+/i;
-	
+
 	const mathKeywords = [
 		/\b(plus|minus|times|divided by|add|subtract|multiply|divide|sum|difference|product|quotient|equals?|solve|math|mathematics|arithmetic|count|counting)\b/i,
 		/\bhow (many|much)\b/i,
@@ -55,7 +55,7 @@ const isMathQuestion = (message) => {
 
 	const isMath = mathEquationPattern.test(msg) || (hasDigits && mathKeywords.some((re) => re.test(msg)));
 	const isPureMath = /^[0-9+\-*/().\s=x÷×?]+$/.test(msg.trim()) && /[0-9]/.test(msg);
-	
+
 	return isMath || isPureMath;
 };
 
@@ -70,7 +70,7 @@ const isStoryOrContentQuestion = (message) => {
 
 const isDirectLlmTopic = (message) => {
 	const msg = message.toLowerCase();
-	
+
 	// Math detection
 	if (isMathQuestion(message)) return true;
 
@@ -307,7 +307,11 @@ const processQuestion = async ({ message, sessionId, userId }) => {
 		reply = sanitizeAiResponse(rawReply, { maxWords });
 	} catch (err) {
 		logger.warn("[rag] LLM call failed", { message: err.message });
-		reply = "I'm having trouble connecting right now. Please try again in a moment! 🌟";
+		return {
+			reply: "I'm having trouble connecting right now. Please try again in a moment! 🌟",
+			sources,
+			cached: false,
+		};
 	}
 
 	// ── 8. Cache the result ─────────────────────────────────────────
